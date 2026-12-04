@@ -35,6 +35,8 @@ public class WebSocketHandler {
                 handleConnect(ctx, command);
             } else if (command.getCommandType() == UserGameCommand.CommandType.LEAVE) {
                 handleLeave(ctx, command);
+            }else if (command.getCommandType() == UserGameCommand.CommandType.MAKE_MOVE) {
+                handleMakeMove(ctx, command);
             } else {
                 sendError(ctx, "Error: command not implemented yet");
             }
@@ -96,11 +98,50 @@ public class WebSocketHandler {
             broadcastNotification(command.getGameID(), username + " left the game.");
 
         } catch (AuthenticationException e){
-            sendError(ctx, "Error: incalid authentication token");
+            sendError(ctx, "Error: invalid authentication token");
         } catch (DataAccessException e){
             sendError(ctx, "Error: could not access game data");
         }
 
+    }
+    private void handleMakeMove(WsMessageContext ctx, UserGameCommand command){
+        try {
+            Integer connectedGameID = sessionGames.get(ctx.sessionId());
+            if(connectedGameID == null || !connectedGameID.equals(command.getGameID())){
+                sendError(ctx, "Error: not connected to this game");
+                return;
+            }
+            String username = service.getUsernameFromAuth(command.getAuthToken());
+
+            GameData updatedGame = service.makeMove(command.getAuthToken(), command.getGameID(), command.getMove());
+
+            ServerMessage response = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, updatedGame.game(), null);
+            broadcast(command.getGameID(), response);
+
+            broadcastNotification(command.getGameID(), username + " made a move.");
+            var game = updatedGame.game();
+            var nextTurn = game.getTeamTurn();
+            String nextPlayer = nextTurn.toString();
+
+            if (game.isInCheckmate(nextTurn)) {
+                broadcastNotification(command.getGameID(), nextPlayer + " is in checkmate!");
+
+            } else if (game.isInStalemate(nextTurn)){
+                broadcastNotification(command.getGameID(), "The game ended in a stalemate");
+            }else if (game.isInCheck(nextTurn)){
+                broadcastNotification(command.getGameID(), nextPlayer + " is in check!");
+            }
+
+
+
+
+        } catch (AuthenticationException e){
+            sendError(ctx, "Error: invalid authentication token");
+        } catch (DataAccessException e){
+            sendError(ctx, "Error: could not access game data");
+        } catch (InvalidMoveException e){
+            sendError(ctx, "Error: invalid move");
+        }
     }
 
     public void onClose(WsContext ctx){
