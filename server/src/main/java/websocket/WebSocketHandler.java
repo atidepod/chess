@@ -37,6 +37,8 @@ public class WebSocketHandler {
                 handleLeave(ctx, command);
             }else if (command.getCommandType() == UserGameCommand.CommandType.MAKE_MOVE) {
                 handleMakeMove(ctx, command);
+            } else if (command.getCommandType() == UserGameCommand.CommandType.RESIGN) {
+            handleResign(ctx, command);
             } else {
                 sendError(ctx, "Error: command not implemented yet");
             }
@@ -141,6 +143,28 @@ public class WebSocketHandler {
             sendError(ctx, "Error: could not access game data");
         } catch (InvalidMoveException e){
             sendError(ctx, "Error: invalid move");
+        }
+    }
+
+    private void handleResign(WsMessageContext ctx, UserGameCommand command){
+        try{
+            Integer connectedGameID = sessionGames.get(ctx.sessionId());
+            if(connectedGameID == null || !connectedGameID.equals(command.getGameID())){
+                sendError(ctx, "Error: not connected to this game");
+                return;
+            }
+            String username = service.getUsernameFromAuth(command.getAuthToken());
+
+
+            service.resignGame(command.getAuthToken(), command.getGameID());
+            broadcastNotification(command.getGameID(), username + " resigned. The game is over.");
+
+        } catch (AuthenticationException e) {
+            sendError(ctx, "Error: invalid authentication token");
+        } catch (DataAccessException e) {
+            sendError(ctx, "Error: could not access game data");
+        } catch (io.javalin.http.BadRequestResponse e) {
+            sendError(ctx, "Error: " + e.getMessage());
         }
     }
 
