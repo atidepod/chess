@@ -141,18 +141,19 @@ public class WebSocketHandler {
                 for (WsContext connection : connections) {
                     connection.send(gson.toJson(response));
 
-                    if (!connection.equals(ctx)) {
+                    if (!connection.sessionId().equals(ctx.sessionId())) {
                         ServerMessage notification = new ServerMessage(
                                 ServerMessage.ServerMessageType.NOTIFICATION,
                                 null,
-                                username + " made a move"
+                                username + " moved " + pieceName + " from "
+                                        + startPosition + " to " + endPosition + "."
                         );
                         connection.send(gson.toJson(notification));
                     }
                 }
             }
 
-            broadcastNotification(command.getGameID(), username + " moved " + pieceName + " from " + startPosition + " to " + endPosition + ".");
+            //broadcastNotification(command.getGameID(), username + " moved " + pieceName + " from " + startPosition + " to " + endPosition + ".");
             var game = updatedGame.game();
             var nextTurn = game.getTeamTurn();
             String nextPlayer = nextTurn.toString();
