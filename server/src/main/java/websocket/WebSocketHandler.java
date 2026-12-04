@@ -135,13 +135,23 @@ public class WebSocketHandler {
             GameData updatedGame = service.makeMove(command.getAuthToken(), command.getGameID(), command.getMove());
 
             ServerMessage response = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, updatedGame.game(), null);
-            broadcast(command.getGameID(), response);
-            GameData gameData = service.getGame(command.getGameID());
-            String color = service.getPlayerColor(username, gameData);
+            Set<WsContext> connections = gameConnections.get(command.getGameID());
 
-            if (color.equals("BLACK")) {
-                broadcastNotification(command.getGameID(), username + " made a move");
+            if (connections != null) {
+                for (WsContext connection : connections) {
+                    connection.send(gson.toJson(response));
+
+                    if (!connection.equals(ctx)) {
+                        ServerMessage notification = new ServerMessage(
+                                ServerMessage.ServerMessageType.NOTIFICATION,
+                                null,
+                                username + " made a move"
+                        );
+                        connection.send(gson.toJson(notification));
+                    }
+                }
             }
+
             //broadcastNotification(command.getGameID(), username + " moved " + pieceName + " from " + startPosition + " to " + endPosition + ".");
             var game = updatedGame.game();
             var nextTurn = game.getTeamTurn();
