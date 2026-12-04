@@ -227,13 +227,44 @@ public class UserService {
 
         }
         ChessGame game = gameData.game();
-        
+        ChessGame.TeamColor expectedTurn = playerColor.equals("WHITE") ? ChessGame.TeamColor.WHITE : ChessGame.TeamColor.BLACK;
+        if (game.getTeamTurn() != expectedTurn){
+            throw new InvalidMoveException("It's not your turn silly");
+
+        }
+
         game.makeMove(move);
 
         GameData updatedGame = new GameData(gameID, gameData.whiteUsername(), gameData.blackUsername(), gameData.gameName(), game);
         gameDAO.updateGame(updatedGame);
         return updatedGame;
     }
+
+    public GameData leaveGame(String authToken, int gameID) throws AuthenticationException, DataAccessException {
+        String username = getUsernameFromAuth(authToken);
+        GameData gameData = getGame(gameID);
+
+        String playerColor = getPlayerColor(username, gameData);
+        String whiteUsername = gameData.whiteUsername();
+        String blackUsername = gameData.blackUsername();
+
+        if (playerColor.equals("WHITE")) {
+            whiteUsername = null;
+        } else if (playerColor.equals("BLACK")) {
+
+            blackUsername = null;
+        } else {
+            return gameData;
+
+
+        }
+
+        GameData updatedGame = new GameData(gameID, whiteUsername, blackUsername, gameData.gameName(), gameData.game());
+        gameDAO.updateGame(updatedGame);
+        return updatedGame;
+    }
+
+
 
 
 

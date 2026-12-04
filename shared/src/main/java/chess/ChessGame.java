@@ -16,6 +16,7 @@ import static chess.ChessPiece.PieceType.KING;
 public class ChessGame {
     private ChessBoard board;
     private TeamColor teamTurn;
+    private boolean gameOver;
 
     public ChessGame() {
 
@@ -33,6 +34,16 @@ public class ChessGame {
 
         return teamTurn;
     }
+    public boolean isGameOver(){
+        return gameOver;
+
+    }
+
+    public void setGameOver(boolean gameOver){
+        this.gameOver = gameOver;
+
+    }
+
 
     /**
      * Sets which teams turn it is
