@@ -1,6 +1,8 @@
 package service;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.InvalidMoveException;
 import dataaccess.DataAccessException;
 
 import dataaccess.AuthDao;
@@ -210,6 +212,29 @@ public class UserService {
         }
         return "OBSERVER";
     }
+
+    public GameData makeMove(String authToken, int gameID, ChessMove move) throws AuthenticationException, DataAccessException, InvalidMoveException {
+        String username = getUsernameFromAuth(authToken);
+
+        GameData gameData = getGame(gameID);
+        String playerColor = getPlayerColor(username, gameData);
+        if (playerColor.equals("OBSERVER")){
+            throw new InvalidMoveException("Observers cannot make moves");
+
+        }
+        if (move == null || move.getStartPosition() == null || move.getEndPosition() == null){
+            throw new InvalidMoveException("invalid move");
+
+        }
+        ChessGame game = gameData.game();
+        
+        game.makeMove(move);
+
+        GameData updatedGame = new GameData(gameID, gameData.whiteUsername(), gameData.blackUsername(), gameData.gameName(), game);
+        gameDAO.updateGame(updatedGame);
+        return updatedGame;
+    }
+
 
 
 
