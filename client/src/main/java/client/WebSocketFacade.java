@@ -114,5 +114,12 @@ public class WebSocketFacade implements WebSocket.Listener{
 
     }
 
+    public void close(){
+        if (webSocket != null){
+            webSocket.sendClose(WebSocket.NORMAL_CLOSURE, "Leaving fame");
+            webSocket = null;
+        }
+    }
+
 
 }

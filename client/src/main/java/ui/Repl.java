@@ -232,9 +232,9 @@ public class Repl {
         whiteAtBottom = true;
         webSocket.connect();
         webSocket.connectToGame(authToken, selected.gameID());
-
-        System.out.println("Observing: "+ selected.gameName());
         ChessPainter.printBoard(selected.game(), true);
+        GamePlayUI gameplay = new GamePlayUI(webSocket, scanner, authToken, selected.gameID(), "OBSERVER");
+        gameplay.run();
 
     }
 

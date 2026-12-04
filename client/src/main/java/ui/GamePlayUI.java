@@ -70,6 +70,7 @@ public class GamePlayUI {
 
                 case "leave":
                     webSocket.leaveGame(authToken, gameID);
+                    webSocket.close();
                     return;
 
                 case "resign":
