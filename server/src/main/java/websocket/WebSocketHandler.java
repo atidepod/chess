@@ -7,6 +7,9 @@ import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 import dataaccess.DataAccessException;
 import model.GameData;
+import io.javalin.websocket.WsContext;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.naming.AuthenticationException;
 import javax.xml.crypto.Data;
@@ -14,6 +17,8 @@ import javax.xml.crypto.Data;
 public class WebSocketHandler {
     private final UserService service;
     private final Gson gson = new Gson();
+    private final ConcurrentHashMap<Integer, Set<WsContext>> gameConnections = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Integer> sessionGames = new ConcurrentHashMap<>();
 
     public WebSocketHandler(UserService service){
         this.service = service;
@@ -42,6 +47,8 @@ public class WebSocketHandler {
         try {
             service.getUsernameFromAuth(command.getAuthToken());
             GameData gameData = service.getGame(command.getGameID());
+            gameConnections.computeIfAbsent(command.getGameID(), id -> ConcurrentHashMap.newKeySet()).add(ctx);
+            sessionGames.put(ctx.sessionId(), command.getGameID());
             ServerMessage response = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, gameData.game(), null);
 
             ctx.send(gson.toJson(response));
@@ -53,6 +60,21 @@ public class WebSocketHandler {
         }
 
 
+    }
+
+    public void onClose(WsContext ctx){
+        String sessionId = ctx.sessionId();
+        Integer gameID = sessionGames.remove(sessionId);
+
+        if (gameID != null) {
+            Set<WsContext> connections = gameConnections.get(gameID);
+            if (connections != null){
+                connections.remove(ctx);
+                if(connections.isEmpty()){
+                    gameConnections.remove(gameID, connections);
+                }
+            }
+        }
     }
 
 
