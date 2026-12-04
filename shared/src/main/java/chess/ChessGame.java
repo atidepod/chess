@@ -176,6 +176,20 @@ public class ChessGame {
                 ? TeamColor.BLACK
                 : TeamColor.WHITE;
     }
+    private boolean isLegalMoveForTeam(ChessMove move, TeamColor teamColor) {
+        ChessBoard snapshot = copyBoard(board);
+
+        try {
+            makeMoveSim(move);
+            return !isInCheck(teamColor);
+        }
+        catch (InvalidMoveException ignored) {
+            return false;
+        }
+        finally {
+            setBoard(snapshot);
+        }
+    }
     private boolean hasLegalMove(TeamColor teamColor) {
         for (int row = 1; row <= 8; row++) {
             for (int col = 1; col <= 8; col++) {
@@ -193,20 +207,8 @@ public class ChessGame {
                 }
 
                 for (ChessMove move : moves) {
-                    ChessBoard snapshot = copyBoard(board);
-
-                    try {
-                        makeMoveSim(move);
-
-                        if (!isInCheck(teamColor)) {
-                            return true;
-                        }
-                    }
-                    catch (InvalidMoveException ignored) {
-                        // Try the next move.
-                    }
-                    finally {
-                        setBoard(snapshot);
+                    if (isLegalMoveForTeam(move, teamColor)) {
+                        return true;
                     }
                 }
             }
