@@ -1,4 +1,6 @@
 package ui;
+import chess.ChessMove;
+import chess.ChessPosition;
 import client.WebSocketFacade;
 import java.util.Scanner;
 
@@ -18,6 +20,37 @@ public class GamePlayUI {
 
     }
 
+    private void makeMove(){
+        try {
+            System.out.print("Starting position (Example: e2): ");
+            String start = scanner.nextLine().trim();
+            System.out.println("Ending position (example: e4): ");
+            String end = scanner.nextLine().trim();
+
+            ChessPosition startPosition = parsePosition(start);
+
+            ChessPosition endPosition = parsePosition(end);
+
+            ChessMove move = new ChessMove(startPosition, endPosition, null);
+
+            webSocket.makeMove(authToken, gameID, move);
+
+
+        } catch (Exception e){
+            System.out.println("Invalid move coordinates/");
+        }
+
+    }
+
+    private ChessPosition parsePosition(String position){
+        if (!position.matches("[a-h][1-8]")){
+            throw new IllegalArgumentException("Invalid position");
+        }
+        int column = position.charAt(0) - 'a' + 1;
+        int row = position.charAt(1) - '0';
+        return new ChessPosition(row, column);
+    }
+
     public void run() {
         while (true) {
             System.out.print("[GAME] >>> ");
@@ -30,6 +63,9 @@ public class GamePlayUI {
 
                 case "redraw":
                     System.out.println("The board will be displayed when the server sends an update.");
+                    break;
+                case "make move:":
+                    makeMove();
                     break;
 
                 case "leave":
@@ -49,5 +85,17 @@ public class GamePlayUI {
                     System.out.println("Unknown command.");
             }
         }
+    }
+
+    public static void help(){
+        System.out.println("""
+                Gameplay commands:
+                help
+                redraw
+                leave
+                make move
+                resign
+                highlight legal moves
+                """);
     }
 }

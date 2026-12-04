@@ -205,9 +205,9 @@ public class Repl {
         server.joinGame(authToken,selected.gameID(),color);
         webSocket.connect();
         webSocket.connectToGame(authToken, selected.gameID());
-
-        System.out.println("Joined game.");
-        ChessPainter.printBoard(selected.game(), color.equals("WHITE"));
+        ChessPainter.printBoard(selected.game(), whiteAtBottom);
+        GamePlayUI gameplay = new GamePlayUI(webSocket, scanner, authToken, selected.gameID(), color);
+        gameplay.run();
     }
     private void observeGame() {
 
