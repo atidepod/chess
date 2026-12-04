@@ -137,7 +137,7 @@ public class WebSocketHandler {
             ServerMessage response = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, updatedGame.game(), null);
             broadcast(command.getGameID(), response);
 
-            broadcastNotification(command.getGameID(), username + " moved " + pieceName + " from " + startPosition + " to " + endPosition + ".");
+            //broadcastNotification(command.getGameID(), username + " moved " + pieceName + " from " + startPosition + " to " + endPosition + ".");
             var game = updatedGame.game();
             var nextTurn = game.getTeamTurn();
             String nextPlayer = nextTurn.toString();
