@@ -9,6 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 import client.WebSocketFacade;
+import websocket.messages.ServerMessage;
+import websocket.messages.ServerMessage.ServerMessageType;
+
+import static websocket.messages.ServerMessage.ServerMessageType.LOAD_GAME;
 
 public class Repl {
 
@@ -19,10 +23,12 @@ public class Repl {
     private boolean loggedIn;
     private String authToken;
     private String username;
+    private boolean whiteAtBottom = true;
 
     public Repl(String serverUrl) {
         server = new ServerFacade(serverUrl);
         webSocket = new WebSocketFacade(serverUrl);
+        webSocket.setMessageHandler(this::handleServerMessage);
         scanner = new Scanner(System.in);
         loggedIn = false;
         authToken = null;
@@ -194,6 +200,8 @@ public class Repl {
         }
 
         GameData selected = cachedGames.get(gameNumber - 1);
+        whiteAtBottom = color.equals("WHITE");
+
         server.joinGame(authToken,selected.gameID(),color);
         webSocket.connect();
         webSocket.connectToGame(authToken, selected.gameID());
@@ -221,6 +229,7 @@ public class Repl {
         }
 
         GameData selected = cachedGames.get(index);
+        whiteAtBottom = true;
         webSocket.connect();
         webSocket.connectToGame(authToken, selected.gameID());
 
@@ -261,6 +270,23 @@ public class Repl {
 
             default:
                 System.out.println("Unknown command.");
+        }
+    }
+
+    private void handleServerMessage(ServerMessage message){
+        ServerMessageType type = message.getServerMessageType();
+
+        switch (type){
+            case LOAD_GAME:
+                System.out.println("\nGame updated!");
+                ChessPainter.printBoard(message.getGame(), whiteAtBottom);
+                break;
+            case ERROR:
+                System.out.println("\n" + message.getErrorMessage());
+                break;
+            case NOTIFICATION:
+                System.out.println("\n" + message.getMessage());
+                break;
         }
     }
 
