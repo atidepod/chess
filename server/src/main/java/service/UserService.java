@@ -232,8 +232,15 @@ public class UserService {
             throw new InvalidMoveException("It's not your turn silly");
 
         }
-
+        if (game.isGameOver()){
+            throw new InvalidMoveException("Game is already over");
+        }
         game.makeMove(move);
+        ChessGame.TeamColor nextTurn = game.getTeamTurn();
+
+        if (game.isInCheckmate(nextTurn) || game.isInStalemate(nextTurn)) {
+            game.setGameOver(true);
+        }
 
         GameData updatedGame = new GameData(gameID, gameData.whiteUsername(), gameData.blackUsername(), gameData.gameName(), game);
         gameDAO.updateGame(updatedGame);
@@ -262,6 +269,27 @@ public class UserService {
         GameData updatedGame = new GameData(gameID, whiteUsername, blackUsername, gameData.gameName(), gameData.game());
         gameDAO.updateGame(updatedGame);
         return updatedGame;
+    }
+
+    public GameData resignGame(String authToken, int gameID) throws AuthenticationException, DataAccessException {
+        String username = getUsernameFromAuth(authToken);
+        GameData gameData = getGame(gameID);
+        String playerColor = getPlayerColor(username, gameData);
+
+        if (playerColor.equals("OBSERVER")){
+            throw new BadRequestResponse("Observers cannot resign silly");
+
+        }
+        ChessGame game = gameData.game();
+        if (game.isGameOver()){
+            throw new BadRequestResponse("Game is already over");
+
+        }
+        game.setGameOver(true);
+        GameData updatedGame = new GameData(gameID, gameData.whiteUsername(), gameData.blackUsername(), gameData.gameName(), game);
+        gameDAO.updateGame(updatedGame);
+        return updatedGame;
+
     }
 
 
