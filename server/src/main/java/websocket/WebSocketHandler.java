@@ -1,4 +1,5 @@
 package websocket;
+import chess.ChessGame;
 import chess.ChessMove;
 import chess.ChessPiece;
 import com.google.gson.Gson;
@@ -156,7 +157,8 @@ public class WebSocketHandler {
             //broadcastNotification(command.getGameID(), username + " moved " + pieceName + " from " + startPosition + " to " + endPosition + ".");
             var game = updatedGame.game();
             var nextTurn = game.getTeamTurn();
-            String nextPlayer = nextTurn.toString();
+            String nextPlayer = (nextTurn == ChessGame.TeamColor.WHITE) ? updatedGame.whiteUsername() : updatedGame.blackUsername();
+
 
             if (game.isInCheckmate(nextTurn)) {
                 broadcastNotification(command.getGameID(), nextPlayer + " is in checkmate!");
