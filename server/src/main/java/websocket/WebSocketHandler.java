@@ -2,6 +2,7 @@ package websocket;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import io.javalin.websocket.WsMessageContext;
+import server.Server;
 import service.UserService;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
@@ -45,8 +46,16 @@ public class WebSocketHandler {
 
     private void handleConnect(WsMessageContext ctx, UserGameCommand command){
         try {
-            service.getUsernameFromAuth(command.getAuthToken());
+            String username = service.getUsernameFromAuth(command.getAuthToken());
             GameData gameData = service.getGame(command.getGameID());
+            String color = service.getPlayerColor(username, gameData);
+            if (color.equals("OBSERVER")){
+                broadcastNotification(command.getGameID(), username + " joined as an observer.");
+
+            } else{
+                broadcastNotification(command.getGameID(), username + " joined as " + color + ".");
+
+            }
             gameConnections.computeIfAbsent(command.getGameID(), id -> ConcurrentHashMap.newKeySet()).add(ctx);
             sessionGames.put(ctx.sessionId(), command.getGameID());
             ServerMessage response = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, gameData.game(), null);
@@ -75,6 +84,23 @@ public class WebSocketHandler {
                 }
             }
         }
+    }
+
+    private void broadcast(int gameID, ServerMessage message){
+        Set<WsContext> connections = gameConnections.get(gameID);
+
+        if (connections == null){
+            return;
+        }
+        String json = gson.toJson(message);
+        for (WsContext connection : connections){
+            connection.send(json);
+        }
+    }
+
+    private void broadcastNotification(int gameID, String message){
+        ServerMessage response = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, null, message);
+        broadcast(gameID, response);
     }
 
 
