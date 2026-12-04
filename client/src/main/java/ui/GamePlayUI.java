@@ -15,6 +15,39 @@ public class GamePlayUI {
         this.authToken = authToken;
         this.gameID = gameID;
         this.color = color;
-        
+
+    }
+
+    public void run() {
+        while (true) {
+            System.out.print("[GAME] >>> ");
+            String command = scanner.nextLine().trim().toLowerCase();
+
+            switch (command) {
+                case "help":
+                    help();
+                    break;
+
+                case "redraw":
+                    System.out.println("The board will be displayed when the server sends an update.");
+                    break;
+
+                case "leave":
+                    webSocket.leaveGame(authToken, gameID);
+                    return;
+
+                case "resign":
+                    System.out.print("Are you sure you want to resign? (yes/no): ");
+                    String answer = scanner.nextLine().trim().toLowerCase();
+
+                    if (answer.equals("yes")) {
+                        webSocket.resignGame(authToken, gameID);
+                    }
+                    break;
+
+                default:
+                    System.out.println("Unknown command.");
+            }
+        }
     }
 }
