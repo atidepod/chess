@@ -50,7 +50,9 @@ public class UserService {
 
     }
     public LoginResult login(LoginRequest request) throws AuthenticationException, DataAccessException {
-        if (request == null || request.username() == null || request.password() == null || request.username().isBlank() || request.password().isBlank()){
+        if (request == null || request.username() == null
+                || request.password() == null
+                || request.username().isBlank() || request.password().isBlank()){
             throw new AuthenticationException("empty field");
         }
 
@@ -134,7 +136,8 @@ public class UserService {
             throw new AuthenticationException("Unauthorized");
         }
 
-        if (request.playerColor() == null || (!request.playerColor().equals("WHITE") && !request.playerColor().equals("BLACK"))) {
+        if (request.playerColor() == null || (!request.playerColor().equals("WHITE")
+                && !request.playerColor().equals("BLACK"))) {
             throw new BadRequestResponse("bad request");
         }
 
@@ -157,11 +160,13 @@ public class UserService {
 
 
         if (request.playerColor().equals("WHITE") && gameToJoin.whiteUsername() == null){
-            GameData data = new GameData(request.gameID(), username, gameToJoin.blackUsername(), gameToJoin.gameName(), game);
+            GameData data = new GameData(request.gameID(), username,
+                    gameToJoin.blackUsername(), gameToJoin.gameName(), game);
             gameDAO.updateGame(data);
         }
         else if (request.playerColor().equals("BLACK") && gameToJoin.blackUsername() == null){
-            GameData data = new GameData(request.gameID(), gameToJoin.whiteUsername(), username, gameToJoin.gameName(), game);
+            GameData data = new GameData(request.gameID(), gameToJoin.whiteUsername(),
+                    username, gameToJoin.gameName(), game);
             gameDAO.updateGame(data);
         }
         else{
@@ -227,7 +232,8 @@ public class UserService {
 
         }
         ChessGame game = gameData.game();
-        ChessGame.TeamColor expectedTurn = playerColor.equals("WHITE") ? ChessGame.TeamColor.WHITE : ChessGame.TeamColor.BLACK;
+        ChessGame.TeamColor expectedTurn = playerColor.equals("WHITE") ?
+                ChessGame.TeamColor.WHITE : ChessGame.TeamColor.BLACK;
         if (game.getTeamTurn() != expectedTurn){
             throw new InvalidMoveException("It's not your turn silly");
 

@@ -75,296 +75,63 @@ public class ChessPiece {
 
 
     }
-    private Collection<ChessMove> queenMoves(ChessBoard board, ChessPosition position){
-        List<ChessMove> moves = new ArrayList<>();
-        int row = position.getRow();
-        int col = position.getColumn();
-        int r = row+1;
-        while(r<=8) {
-            ChessPosition newPos = new ChessPosition(r, col);
-            ChessPiece occupant = board.getPiece(newPos);
+    private Collection<ChessMove> queenMoves(ChessBoard board, ChessPosition position) {
+        int[][] directions = {
+                {1, 0}, {-1, 0}, {0, 1}, {0, -1},
+                {1, 1}, {1, -1}, {-1, 1}, {-1, -1}
+        };
 
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            }
-            else if (occupant.getTeamColor() != this.pieceColor){
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            }
-            else {
-                break;
-            }
-            r++;
-        }
-        r = row-1;
-        while(r>=1) {
-            ChessPosition newPos = new ChessPosition(r, col);
-            ChessPiece occupant = board.getPiece(newPos);
-
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
-            }
-            r--;
-        }
-        int c = col +1;
-        while (c <=8) {
-            ChessPosition newPos = new ChessPosition(row, c);
-            ChessPiece occupant = board.getPiece(newPos);
-
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
-            }
-            c++;
-        }
-        c = col-1;
-        while (c>=1) {
-            ChessPosition newPos = new ChessPosition(row, c);
-            ChessPiece occupant = board.getPiece(newPos);
-
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
-            }
-            c--;
-        }
-        r = row-1;
-        c = col-1;
-        while (r>=1 && c>=1){
-            ChessPosition newPos = new ChessPosition(r, c);
-            ChessPiece occupant = board.getPiece(newPos);
-
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
-            }
-            r--;
-            c--;
-
-        }
-        r = row+1;
-        c = col-1;
-        while (r<=8 && c>=1){
-            ChessPosition newPos = new ChessPosition(r, c);
-            ChessPiece occupant = board.getPiece(newPos);
-
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
-            }
-            r++;
-            c--;
-
-        }
-        r = row-1;
-        c = col+1;
-        while (r>=1 && c<=8){
-            ChessPosition newPos = new ChessPosition(r, c);
-            ChessPiece occupant = board.getPiece(newPos);
-
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
-            }
-            r--;
-            c++;
-
-        }
-        r = row+1;
-        c = col+1;
-        while (r<=8 && c<=8){
-            ChessPosition newPos = new ChessPosition(r, c);
-            ChessPiece occupant = board.getPiece(newPos);
-
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
-            }
-            r++;
-            c++;
-
-        }
-
-        return moves;
-
+        return slidingMoves(board, position, directions);
     }
-    private Collection<ChessMove> rookMoves(ChessBoard board, ChessPosition position){
-        List<ChessMove> moves = new ArrayList<>();
-        int row = position.getRow();
-        int col = position.getColumn();
 
-        int r = row+1;
-        while(r<=8) {
-            ChessPosition newPos = new ChessPosition(r, col);
-            ChessPiece occupant = board.getPiece(newPos);
+    private Collection<ChessMove> rookMoves(ChessBoard board, ChessPosition position) {
+        int[][] directions = {
+                {1, 0}, {-1, 0}, {0, 1}, {0, -1}
+        };
 
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            }
-            else if (occupant.getTeamColor() != this.pieceColor){
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            }
-            else {
-                break;
-            }
-            r++;
-        }
-        r = row-1;
-        while(r>=1) {
-            ChessPosition newPos = new ChessPosition(r, col);
-            ChessPiece occupant = board.getPiece(newPos);
-
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
-            }
-            r--;
-        }
-        int c = col +1;
-        while (c <=8) {
-            ChessPosition newPos = new ChessPosition(row, c);
-            ChessPiece occupant = board.getPiece(newPos);
-
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
-            }
-            c++;
-        }
-        c = col-1;
-        while (c>=1) {
-            ChessPosition newPos = new ChessPosition(row, c);
-            ChessPiece occupant = board.getPiece(newPos);
-
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
-            }
-            c--;
-        }
-        return moves;
-
+        return slidingMoves(board, position, directions);
     }
-    private Collection<ChessMove> bishopMoves(ChessBoard board, ChessPosition position){
+
+    private Collection<ChessMove> bishopMoves(ChessBoard board, ChessPosition position) {
+        int[][] directions = {
+                {1, 1}, {1, -1}, {-1, 1}, {-1, -1}
+        };
+
+        return slidingMoves(board, position, directions);
+    }
+    private Collection<ChessMove> slidingMoves(
+            ChessBoard board,
+            ChessPosition position,
+            int[][] directions) {
+
         List<ChessMove> moves = new ArrayList<>();
+
         int row = position.getRow();
         int col = position.getColumn();
-        int r = row-1;
-        int c = col-1;
-        while (r>=1 && c>=1){
-            ChessPosition newPos = new ChessPosition(r, c);
-            ChessPiece occupant = board.getPiece(newPos);
 
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
+        for (int[] direction : directions) {
+            int r = row + direction[0];
+            int c = col + direction[1];
+
+            while (r >= 1 && r <= 8 && c >= 1 && c <= 8) {
+                ChessPosition newPosition = new ChessPosition(r, c);
+                ChessPiece occupant = board.getPiece(newPosition);
+
+                if (occupant == null) {
+                    moves.add(new ChessMove(position, newPosition, null));
+                } else {
+                    if (occupant.getTeamColor() != this.pieceColor) {
+                        moves.add(new ChessMove(position, newPosition, null));
+                    }
+                    break;
+                }
+
+                r += direction[0];
+                c += direction[1];
             }
-            r--;
-            c--;
-
         }
-        r = row+1;
-        c = col-1;
-        while (r<=8 && c>=1){
-            ChessPosition newPos = new ChessPosition(r, c);
-            ChessPiece occupant = board.getPiece(newPos);
 
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
-            }
-            r++;
-            c--;
-
-        }
-        r = row-1;
-        c = col+1;
-        while (r>=1 && c<=8){
-            ChessPosition newPos = new ChessPosition(r, c);
-            ChessPiece occupant = board.getPiece(newPos);
-
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
-            }
-            r--;
-            c++;
-
-        }
-        r = row+1;
-        c = col+1;
-        while (r<=8 && c<=8){
-            ChessPosition newPos = new ChessPosition(r, c);
-            ChessPiece occupant = board.getPiece(newPos);
-
-            if (occupant == null) {
-                moves.add(new ChessMove(position, newPos, null));
-            } else if (occupant.getTeamColor() != this.pieceColor) {
-                moves.add(new ChessMove(position, newPos, null));
-                break;
-            } else {
-                break;
-            }
-            r++;
-            c++;
-
-        }
         return moves;
-
     }
     private Collection<ChessMove> knightMoves(ChessBoard board, ChessPosition position){
         List<ChessMove> moves = new ArrayList<>();

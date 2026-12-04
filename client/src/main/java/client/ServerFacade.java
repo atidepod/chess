@@ -110,8 +110,8 @@ public class ServerFacade {
 
 
     public RegisterResult register(String username, String password, String email) throws Exception {
-        RegisterRequest RegRequest = new RegisterRequest(username, password, email);
-        String json = gson.toJson(RegRequest);
+        RegisterRequest regRequest = new RegisterRequest(username, password, email);
+        String json = gson.toJson(regRequest);
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(serverUrl + "/user"))
