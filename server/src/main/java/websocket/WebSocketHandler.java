@@ -73,6 +73,9 @@ public class WebSocketHandler {
             sendError(ctx, "Error: invalid authentication token);");
         } catch (DataAccessException e){
             sendError(ctx, "Error: could not access game data");
+        } catch (io.javalin.http.BadRequestResponse e){
+            sendError(ctx, "Error: " + e.getMessage());
+
         }
 
 
@@ -105,6 +108,9 @@ public class WebSocketHandler {
             sendError(ctx, "Error: invalid authentication token");
         } catch (DataAccessException e){
             sendError(ctx, "Error: could not access game data");
+        } catch (io.javalin.http.BadRequestResponse e){
+            sendError(ctx, "Error: " + e.getMessage());
+
         }
 
     }
@@ -154,6 +160,9 @@ public class WebSocketHandler {
             sendError(ctx, "Error: could not access game data");
         } catch (InvalidMoveException e){
             sendError(ctx, "Error: invalid move");
+        } catch (io.javalin.http.BadRequestResponse e){
+            sendError(ctx, "Error: " + e.getMessage());
+
         }
     }
 
