@@ -76,7 +76,7 @@ public class GamePlayUI {
                     ChessPainter.printBoard(currentGame, color.equals("WHITE") || color.equals("OBSERVER"));
 
                     break;
-                case "make move:":
+                case "make move":
                     makeMove();
                     break;
 
@@ -84,7 +84,7 @@ public class GamePlayUI {
                     webSocket.leaveGame(authToken, gameID);
                     webSocket.close();
                     return;
-                case "highlight legal moves":
+                case "hlm":
                     highlightLegalMoves();
                     break;
 
@@ -146,7 +146,7 @@ public class GamePlayUI {
                 leave
                 make move
                 resign
-                highlight legal moves
+                highlight legal moves (hlm)
                 """);
     }
 }

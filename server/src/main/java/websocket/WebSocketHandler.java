@@ -115,6 +115,8 @@ public class WebSocketHandler {
                 return;
             }
             String username = service.getUsernameFromAuth(command.getAuthToken());
+            GameData originalGame = service.getGame(command.getGameID());
+            
 
             GameData updatedGame = service.makeMove(command.getAuthToken(), command.getGameID(), command.getMove());
 

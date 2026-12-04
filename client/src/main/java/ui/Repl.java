@@ -207,7 +207,7 @@ public class Repl {
         webSocket.connect();
         webSocket.connectToGame(authToken, selected.gameID());
         ChessPainter.printBoard(selected.game(), whiteAtBottom);
-        GamePlayUI gameplay = new GamePlayUI(webSocket, scanner, authToken, selected.gameID(), color, selected.game());
+        currentGameplay = new GamePlayUI(webSocket, scanner, authToken, selected.gameID(), color, selected.game());
         currentGameplay.run();
         currentGameplay = null;
     }
@@ -235,7 +235,7 @@ public class Repl {
         webSocket.connect();
         webSocket.connectToGame(authToken, selected.gameID());
         ChessPainter.printBoard(selected.game(), true);
-        GamePlayUI gameplay = new GamePlayUI(webSocket, scanner, authToken, selected.gameID(), "OBSERVER", selected.game());
+        currentGameplay = new GamePlayUI(webSocket, scanner, authToken, selected.gameID(), "OBSERVER", selected.game());
         currentGameplay.run();
         currentGameplay = null;
 
