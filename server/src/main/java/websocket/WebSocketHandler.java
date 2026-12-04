@@ -152,7 +152,7 @@ public class WebSocketHandler {
                 }
             }
 
-            //broadcastNotification(command.getGameID(), username + " moved " + pieceName + " from " + startPosition + " to " + endPosition + ".");
+            broadcastNotification(command.getGameID(), username + " moved " + pieceName + " from " + startPosition + " to " + endPosition + ".");
             var game = updatedGame.game();
             var nextTurn = game.getTeamTurn();
             String nextPlayer = nextTurn.toString();
