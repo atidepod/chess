@@ -73,7 +73,8 @@ public class GamePlayUI {
                     break;
 
                 case "redraw":
-                    System.out.println("The board will be displayed when the server sends an update.");
+                    ChessPainter.printBoard(currentGame, color.equals("WHITE") || color.equals("OBSERVER"));
+
                     break;
                 case "make move:":
                     makeMove();
@@ -108,10 +109,14 @@ public class GamePlayUI {
     }
 
     private void highlightLegalMoves(){
+        if (color.equals("OBSERVER")) {
+            System.out.println("Observers can view the board but cannot make moves.");
+        }
         System.out.println("Enter piece position (example: e2): ");
-        String position = scanner.nextLine().trim();
+
 
         try {
+            String position = scanner.nextLine().trim();
             ChessPosition chessPosition = parsePosition(position);
             var moves = currentGame.validMoves(chessPosition);
             if (moves == null || moves.isEmpty()){
@@ -119,6 +124,8 @@ public class GamePlayUI {
                 return;
             }
             System.out.println("Legal moves:");
+            java.util.Set<ChessPosition> highlightedSquares = new java.util.HashSet<>();
+            
             for (var move : moves){
                 System.out.println(move.getEndPosition());
             }

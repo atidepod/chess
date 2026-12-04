@@ -1,6 +1,6 @@
 
 package ui;
-
+import java.util.Set;
 import chess.ChessBoard;
 import chess.ChessPiece;
 import chess.ChessPosition;
@@ -9,12 +9,17 @@ import chess.ChessGame;
 public class ChessPainter {
 
     public static void printBoard(ChessGame game, boolean whitePerspective) {
+        printBoard(game, whitePerspective, Set.of());
+    }
 
-        chess.ChessBoard board = game.getBoard();
+    public static void printBoard(
+            ChessGame game,
+            boolean whitePerspective,
+            Set<ChessPosition> highlightedSquares
+    ) {
+        ChessBoard board = game.getBoard();
 
-        String[] columns = {
-                "a", "b", "c", "d", "e", "f", "g", "h"
-        };
+        String[] columns = {"a", "b", "c", "d", "e", "f", "g", "h"};
 
         System.out.print("   ");
 
@@ -33,26 +38,32 @@ public class ChessPainter {
         for (int row = 0; row < 8; row++) {
             int rank = whitePerspective ? 8 - row : row + 1;
             System.out.print(" " + rank + " ");
+
             for (int col = 0; col < 8; col++) {
                 int file = whitePerspective ? col + 1 : 8 - col;
                 ChessPosition position = new ChessPosition(rank, file);
 
                 ChessPiece piece = board.getPiece(position);
 
-                boolean lightSquare =(rank + file) % 2 != 0;
+                boolean lightSquare = (rank + file) % 2 != 0;
 
-                String background = lightSquare
-                        ? EscapeSequences.SET_BG_COLOR_LIGHT_GREY
-                        : EscapeSequences.SET_BG_COLOR_DARK_GREY;
+                String background;
+
+                if (highlightedSquares.contains(position)) {
+                    background = EscapeSequences.SET_BG_COLOR_GREEN;
+                } else {
+                    background = lightSquare
+                            ? EscapeSequences.SET_BG_COLOR_LIGHT_GREY
+                            : EscapeSequences.SET_BG_COLOR_DARK_GREY;
+                }
 
                 String pieceText = getPieceSymbol(piece);
 
-                System.out.print(background +
-                        EscapeSequences.SET_TEXT_COLOR_WHITE +
-                        pieceText +
-                        EscapeSequences.RESET_BG_COLOR +
-                        EscapeSequences.RESET_TEXT_COLOR);
-
+                System.out.print(background
+                        + EscapeSequences.SET_TEXT_COLOR_WHITE
+                        + pieceText
+                        + EscapeSequences.RESET_BG_COLOR
+                        + EscapeSequences.RESET_TEXT_COLOR);
             }
 
             System.out.println(" " + rank);
