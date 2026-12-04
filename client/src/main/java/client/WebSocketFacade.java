@@ -3,7 +3,7 @@ import chess.ChessMove;
 import com.google.gson.Gson;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
-
+import java.util.function.Consumer;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
@@ -14,9 +14,13 @@ public class WebSocketFacade implements WebSocket.Listener{
     private WebSocket webSocket;
     private final String serverUrl;
     private StringBuilder messageBuffer = new StringBuilder();
+    private Consumer<ServerMessage> messageHandler;
 
     public WebSocketFacade(String serverUrl){
         this.serverUrl = serverUrl;
+    }
+    public void setMessageHandler(Consumer<ServerMessage> messageHandler){
+        this.messageHandler=messageHandler;
     }
 
     public void connect(){
@@ -89,8 +93,9 @@ public class WebSocketFacade implements WebSocket.Listener{
 
             ServerMessage serverMessage = gson.fromJson(message, ServerMessage.class);
 
-            System.out.println("Server message: " + gson.toJson(serverMessage));
-
+            if (messageHandler != null) {
+                messageHandler.accept(serverMessage);
+            }
         }
         webSocket.request(1);
         return null;

@@ -221,6 +221,9 @@ public class Repl {
         }
 
         GameData selected = cachedGames.get(index);
+        webSocket.connect();
+        webSocket.connectToGame(authToken, selected.gameID());
+
         System.out.println("Observing: "+ selected.gameName());
         ChessPainter.printBoard(selected.game(), true);
 
