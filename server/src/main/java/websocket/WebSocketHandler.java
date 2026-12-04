@@ -11,7 +11,7 @@ import model.GameData;
 import io.javalin.websocket.WsContext;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-
+import chess.InvalidMoveException;
 import javax.naming.AuthenticationException;
 import javax.xml.crypto.Data;
 
@@ -31,10 +31,11 @@ public class WebSocketHandler {
                 sendError(ctx, "Error: invalid command");
                 return;
             }
-            if (command.getCommandType() == UserGameCommand.CommandType.CONNECT){
+            if (command.getCommandType() == UserGameCommand.CommandType.CONNECT) {
                 handleConnect(ctx, command);
-
-            } else{
+            } else if (command.getCommandType() == UserGameCommand.CommandType.LEAVE) {
+                handleLeave(ctx, command);
+            } else {
                 sendError(ctx, "Error: command not implemented yet");
             }
 
@@ -68,6 +69,37 @@ public class WebSocketHandler {
             sendError(ctx, "Error: could not access game data");
         }
 
+
+    }
+
+    public void handleLeave(WsMessageContext ctx, UserGameCommand command){
+        try{
+            Integer connectedGameID = sessionGames.get(ctx.sessionId());
+            if(connectedGameID == null || !connectedGameID.equals(command.getGameID())){
+                sendError(ctx, "Error: not connected to this game");
+                return;
+            }
+            String username = service.getUsernameFromAuth(command.getAuthToken());
+            service.leaveGame(command.getAuthToken(), command.getGameID());
+            Set<WsContext> connections = gameConnections.get(command.getGameID());
+
+            if (connections != null){
+                connections.remove(ctx);
+                if (connections.isEmpty()){
+                    gameConnections.remove(command.getGameID(), connections);
+
+                }
+
+            }
+            sessionGames.remove(ctx.sessionId());
+
+            broadcastNotification(command.getGameID(), username + " left the game.");
+
+        } catch (AuthenticationException e){
+            sendError(ctx, "Error: incalid authentication token");
+        } catch (DataAccessException e){
+            sendError(ctx, "Error: could not access game data");
+        }
 
     }
 
