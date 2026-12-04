@@ -4,6 +4,7 @@ import dataaccess.*;
 import io.javalin.*;
 import service.UserHandler;
 import service.UserService;
+import websocket.WebSocketHandler;
 
 public class Server {
 
@@ -27,6 +28,7 @@ public class Server {
 
         UserService userService = new UserService(userDAO, authDAO, gameDAO);
         UserHandler userHandler = new UserHandler(userService);
+        WebSocketHandler webSocketHandler = new WebSocketHandler(userService);
 
 
         // Register your endpoints and exception handlers here.
@@ -43,7 +45,7 @@ public class Server {
                 System.out.println("Websocket connected");
 
             });
-            ws.onMessage(ctx -> ctx.send("Websocket response: " + ctx.message()));
+            ws.onMessage(webSocketHandler::onMessage);
             ws.onClose(ctx -> System.out.println("Websocket closed"));
         });
 
