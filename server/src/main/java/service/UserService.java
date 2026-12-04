@@ -31,7 +31,9 @@ public class UserService {
 
 
     public RegisterResult register(RegisterRequest request) throws AuthenticationException, DataAccessException {
-        if (request.username() == null || request.password() == null || request.email() == null || request.username().isBlank() || request.password().isBlank() || request.email().isBlank()) {
+        if (request.username() == null || request.password() == null || request.email() == null
+                || request.username().isBlank() || request.password().isBlank()
+                || request.email().isBlank()) {
 
             throw new AuthenticationException("Bad request");
         }

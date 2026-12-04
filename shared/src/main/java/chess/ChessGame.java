@@ -45,6 +45,7 @@ public class ChessGame {
     }
 
 
+
     /**
      * Sets which teams turn it is
      *
@@ -71,24 +72,42 @@ public class ChessGame {
      * startPosition
      */
     private void makeMoveSim(ChessMove move) throws InvalidMoveException {
+        validateMove(move, false);
+        executeMove(move);
+    }
+    private void validateMove(ChessMove move, boolean checkTurn)
+            throws InvalidMoveException {
+
         ChessPosition start = move.getStartPosition();
-        ChessPosition end = move.getEndPosition();
         ChessPiece piece = board.getPiece(start);
 
-        if (piece == null){
-            throw new InvalidMoveException("No piece");
-        }
-
-        Collection<ChessMove> rawMoves = piece.pieceMoves(board, start);
-        if (!rawMoves.contains(move)){
+        if (piece == null) {
             throw new InvalidMoveException("Illegal move");
         }
+
+        if (checkTurn && piece.getTeamColor() != teamTurn) {
+            throw new InvalidMoveException("Illegal move");
+        }
+
+        Collection<ChessMove> moves = piece.pieceMoves(board, start);
+
+        if (!moves.contains(move)) {
+            throw new InvalidMoveException("Illegal move");
+        }
+    }
+
+    private void executeMove(ChessMove move) {
+        ChessPosition start = move.getStartPosition();
+        ChessPosition end = move.getEndPosition();
+
+        ChessPiece piece = board.getPiece(start);
 
         board.addPiece(start, null);
         board.addPiece(end, piece);
 
         if (move.getPromotionPiece() != null) {
-            board.addPiece(end, new ChessPiece(piece.getTeamColor(), move.getPromotionPiece()));
+            board.addPiece(end,
+                    new ChessPiece(piece.getTeamColor(), move.getPromotionPiece()));
         }
     }
 
@@ -142,35 +161,58 @@ public class ChessGame {
      * @throws InvalidMoveException if move is invalid
      */
     public void makeMove(ChessMove move) throws InvalidMoveException {
-        ChessPosition start = move.getStartPosition();
-        ChessPosition end = move.getEndPosition();
-        ChessPiece occupant = board.getPiece(start);
-        if (occupant == null) {
-            throw new InvalidMoveException("Illegal move");
-        }
-        if (occupant.getTeamColor() != teamTurn) {
-            throw new InvalidMoveException("Illegal move");
-        }
+        validateMove(move, true);
 
-        Collection<ChessMove> rawMoves = occupant.pieceMoves(board, start);
-        if (!rawMoves.contains(move)) {
-            throw new InvalidMoveException("Illegal move");
-        }
         ChessBoard snapshot = copyBoard(board);
 
+        executeMove(move);
 
-        board.addPiece(start, null);
-        board.addPiece(end, occupant);
-
-        if (move.getPromotionPiece() != null) {
-            board.addPiece(end, new ChessPiece(occupant.getTeamColor(), move.getPromotionPiece()));
-        }
         if (isInCheck(teamTurn)) {
             setBoard(snapshot);
             throw new InvalidMoveException("Move leaves king in check");
         }
 
-        teamTurn = (teamTurn == TeamColor.WHITE) ? TeamColor.BLACK : TeamColor.WHITE;
+        teamTurn = (teamTurn == TeamColor.WHITE)
+                ? TeamColor.BLACK
+                : TeamColor.WHITE;
+    }
+    private boolean hasLegalMove(TeamColor teamColor) {
+        for (int row = 1; row <= 8; row++) {
+            for (int col = 1; col <= 8; col++) {
+                ChessPosition position = new ChessPosition(row, col);
+                ChessPiece piece = board.getPiece(position);
+
+                if (piece == null || piece.getTeamColor() != teamColor) {
+                    continue;
+                }
+
+                Collection<ChessMove> moves = validMoves(position);
+
+                if (moves == null) {
+                    continue;
+                }
+
+                for (ChessMove move : moves) {
+                    ChessBoard snapshot = copyBoard(board);
+
+                    try {
+                        makeMoveSim(move);
+
+                        if (!isInCheck(teamColor)) {
+                            return true;
+                        }
+                    }
+                    catch (InvalidMoveException ignored) {
+                        // Try the next move.
+                    }
+                    finally {
+                        setBoard(snapshot);
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -242,43 +284,7 @@ public class ChessGame {
     }
 
     public boolean isInCheckmate(TeamColor teamColor) {
-        TeamColor originalTurn = teamTurn;
-
-        if (!isInCheck(teamColor)){
-            return false;
-        }
-
-        ChessBoard snapshot = copyBoard(board);
-        for (int row=1;row<=8;row++){
-            for (int col=1;col<=8;col++){
-                ChessPosition circle = new ChessPosition(row,col);
-                ChessPiece friend = board.getPiece(circle);
-                if (friend == null){
-                    continue;
-                }
-                if (friend.getTeamColor() != teamColor){
-                    continue;
-                }
-                Collection<ChessMove> moves = validMoves(circle);
-                if (moves == null){
-                    continue;
-                }
-                for (ChessMove m : moves){
-                    try {
-                        makeMoveSim(m);
-                    } catch (InvalidMoveException e) {
-                        continue;
-                    }
-                    if (!isInCheck(teamColor)){
-                        teamTurn = originalTurn;
-                        setBoard(snapshot);
-                        return false;
-                    }
-                    setBoard(copyBoard(snapshot));
-                }
-            }
-        }
-        return true;
+        return isInCheck(teamColor) && !hasLegalMove(teamColor);
     }
 
     /**
@@ -289,44 +295,7 @@ public class ChessGame {
      * @return True if the specified team is in stalemate, otherwise false
      */
     public boolean isInStalemate(TeamColor teamColor) {
-        TeamColor originalTurn = teamTurn;
-
-        if (isInCheck(teamColor)){
-            return false;
-        }
-
-        ChessBoard snapshot = copyBoard(board);
-        for (int row=1;row<=8;row++){
-            for (int col=1;col<=8;col++){
-                ChessPosition circle = new ChessPosition(row,col);
-                ChessPiece friend = board.getPiece(circle);
-                if (friend == null){
-                    continue;
-                }
-                if (friend.getTeamColor() != teamColor){
-                    continue;
-                }
-                Collection<ChessMove> moves = validMoves(circle);
-                if (moves == null){
-                    continue;
-                }
-                for (ChessMove m : moves){
-                    try {
-                        makeMoveSim(m);
-                    } catch (InvalidMoveException e) {
-                        continue;
-                    }
-                    if (!isInCheck(teamColor)){
-                        setBoard(snapshot);
-                        teamTurn = originalTurn;
-                        return false;
-
-                    }
-                    setBoard(copyBoard(snapshot));
-                }
-            }
-        }
-        return true;
+        return !isInCheck(teamColor) && !hasLegalMove(teamColor);
     }
 
     /**
