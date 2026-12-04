@@ -1,4 +1,5 @@
 package ui;
+import chess.ChessGame;
 import chess.ChessMove;
 import chess.ChessPosition;
 import client.WebSocketFacade;
@@ -10,17 +11,27 @@ public class GamePlayUI {
     private final String authToken;
     private final int gameID;
     private final String color;
+    private ChessGame currentGame;
 
-    public GamePlayUI(WebSocketFacade webSocket, Scanner scanner, String authToken, int gameID, String color){
+    public GamePlayUI(WebSocketFacade webSocket, Scanner scanner, String authToken, int gameID, String color, ChessGame currentGame){
         this.webSocket = webSocket;
         this.scanner = scanner;
         this.authToken = authToken;
         this.gameID = gameID;
         this.color = color;
+        this.currentGame = currentGame;
 
     }
 
+    public void updateGame(ChessGame game){
+        this.currentGame = game;
+    }
+
     private void makeMove(){
+        if (color.equals("OBSERVER")) {
+            System.out.println("Observers cannot make moves.");
+            return;
+        }
         try {
             System.out.print("Starting position (Example: e2): ");
             String start = scanner.nextLine().trim();
@@ -72,8 +83,16 @@ public class GamePlayUI {
                     webSocket.leaveGame(authToken, gameID);
                     webSocket.close();
                     return;
+                case "highlight legal moves":
+                    highlightLegalMoves();
+                    break;
 
                 case "resign":
+                    if (color.equals("OBSERVER")) {
+                        System.out.println("Observers cannot resign.");
+                        break;
+                    }
+
                     System.out.print("Are you sure you want to resign? (yes/no): ");
                     String answer = scanner.nextLine().trim().toLowerCase();
 
@@ -86,6 +105,28 @@ public class GamePlayUI {
                     System.out.println("Unknown command.");
             }
         }
+    }
+
+    private void highlightLegalMoves(){
+        System.out.println("Enter piece position (example: e2): ");
+        String position = scanner.nextLine().trim();
+
+        try {
+            ChessPosition chessPosition = parsePosition(position);
+            var moves = currentGame.validMoves(chessPosition);
+            if (moves == null || moves.isEmpty()){
+                System.out.println("No legal moves for that piece.");
+                return;
+            }
+            System.out.println("Legal moves:");
+            for (var move : moves){
+                System.out.println(move.getEndPosition());
+            }
+
+        } catch (Exception e){
+            System.out.println("Invalid position.");
+        }
+
     }
 
     public static void help(){

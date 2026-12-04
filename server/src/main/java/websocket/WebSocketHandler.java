@@ -1,4 +1,5 @@
 package websocket;
+import chess.ChessMove;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import io.javalin.websocket.WsMessageContext;
@@ -120,7 +121,9 @@ public class WebSocketHandler {
             ServerMessage response = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, updatedGame.game(), null);
             broadcast(command.getGameID(), response);
 
-            broadcastNotification(command.getGameID(), username + " made a move.");
+            ChessMove move = command.getMove();
+            String moveDescription = username + " moved from " + move.getStartPosition() + " to " + move.getEndPosition() + ".";
+            broadcastNotification(command.getGameID(), moveDescription);
             var game = updatedGame.game();
             var nextTurn = game.getTeamTurn();
             String nextPlayer = nextTurn.toString();

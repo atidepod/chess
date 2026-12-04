@@ -24,6 +24,7 @@ public class Repl {
     private String authToken;
     private String username;
     private boolean whiteAtBottom = true;
+    private GamePlayUI currentGameplay;
 
     public Repl(String serverUrl) {
         server = new ServerFacade(serverUrl);
@@ -206,8 +207,9 @@ public class Repl {
         webSocket.connect();
         webSocket.connectToGame(authToken, selected.gameID());
         ChessPainter.printBoard(selected.game(), whiteAtBottom);
-        GamePlayUI gameplay = new GamePlayUI(webSocket, scanner, authToken, selected.gameID(), color);
-        gameplay.run();
+        GamePlayUI gameplay = new GamePlayUI(webSocket, scanner, authToken, selected.gameID(), color, selected.game());
+        currentGameplay.run();
+        currentGameplay = null;
     }
     private void observeGame() {
 
@@ -233,8 +235,9 @@ public class Repl {
         webSocket.connect();
         webSocket.connectToGame(authToken, selected.gameID());
         ChessPainter.printBoard(selected.game(), true);
-        GamePlayUI gameplay = new GamePlayUI(webSocket, scanner, authToken, selected.gameID(), "OBSERVER");
-        gameplay.run();
+        GamePlayUI gameplay = new GamePlayUI(webSocket, scanner, authToken, selected.gameID(), "OBSERVER", selected.game());
+        currentGameplay.run();
+        currentGameplay = null;
 
     }
 
@@ -279,6 +282,9 @@ public class Repl {
         switch (type){
             case LOAD_GAME:
                 System.out.println("\nGame updated!");
+                if (currentGameplay != null) {
+                    currentGameplay.updateGame(message.getGame());
+                }
                 ChessPainter.printBoard(message.getGame(), whiteAtBottom);
                 break;
             case ERROR:
