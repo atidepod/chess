@@ -39,7 +39,7 @@ public class ChessPainter {
 
                 ChessPiece piece = board.getPiece(position);
 
-                boolean lightSquare =(rank + file) % 2 == 0;
+                boolean lightSquare =(rank + file) % 2 != 0;
 
                 String background = lightSquare
                         ? EscapeSequences.SET_BG_COLOR_LIGHT_GREY
