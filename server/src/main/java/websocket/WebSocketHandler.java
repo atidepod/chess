@@ -1,5 +1,6 @@
 package websocket;
 import chess.ChessMove;
+import chess.ChessPiece;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import io.javalin.websocket.WsMessageContext;
@@ -115,17 +116,22 @@ public class WebSocketHandler {
                 return;
             }
             String username = service.getUsernameFromAuth(command.getAuthToken());
+            ChessMove move = command.getMove();
             GameData originalGame = service.getGame(command.getGameID());
-            
+            ChessPiece piece = originalGame.game().getBoard().getPiece(move.getStartPosition());
+            String pieceName = piece.getPieceType().name().toLowerCase();
+            String startPosition = "" + (char) ('a' + move.getStartPosition().getColumn() - 1) + move.getStartPosition().getRow();
+            String endPosition = "" + (char) ('a' + move.getEndPosition().getColumn() - 1) + move.getEndPosition().getRow();
+
+
+
 
             GameData updatedGame = service.makeMove(command.getAuthToken(), command.getGameID(), command.getMove());
 
             ServerMessage response = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, updatedGame.game(), null);
             broadcast(command.getGameID(), response);
 
-            ChessMove move = command.getMove();
-            String moveDescription = username + " moved from " + move.getStartPosition() + " to " + move.getEndPosition() + ".";
-            broadcastNotification(command.getGameID(), moveDescription);
+            broadcastNotification(command.getGameID(), username + " moved " + pieceName + " from " + startPosition + " to " + endPosition + ".");
             var game = updatedGame.game();
             var nextTurn = game.getTeamTurn();
             String nextPlayer = nextTurn.toString();
