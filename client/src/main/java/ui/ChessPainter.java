@@ -20,7 +20,6 @@ public class ChessPainter {
         ChessBoard board = game.getBoard();
 
         String[] columns = {"a", "b", "c", "d", "e", "f", "g", "h"};
-
         System.out.print("   ");
 
         if (whitePerspective) {
