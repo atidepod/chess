@@ -22,11 +22,21 @@ public class WebSocketFacade implements WebSocket.Listener{
     public void connect(){
         String wsUrl = serverUrl.replace("http://", "ws://") + "/ws";
 
-        HttpClient.newHttpClient().newWebSocketBuilder().buildAsync(URI.create(wsUrl), this).thenAccept(webSocket -> this.webSocket = webSocket);
+        try {
+            this.webSocket = HttpClient.newHttpClient()
+                    .newWebSocketBuilder()
+                    .buildAsync(URI.create(wsUrl), this)
+                    .join();
 
+        } catch (Exception e) {
+            throw new RuntimeException("Could not connect to WebSocket server.", e);
+        }
     }
 
     public void connectToGame(String authToken, int gameID){
+        if (webSocket == null) {
+            throw new IllegalStateException("WebSocket is not connected.");
+        }
         UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID, null);
         String message = gson.toJson(command);
         webSocket.sendText(message, true);
@@ -34,6 +44,9 @@ public class WebSocketFacade implements WebSocket.Listener{
     }
 
     public void makeMove(String authToken, int gameID, ChessMove move){
+        if (webSocket == null) {
+            throw new IllegalStateException("WebSocket is not connected.");
+        }
         UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID, move);
 
         String message = gson.toJson(command);
@@ -41,12 +54,18 @@ public class WebSocketFacade implements WebSocket.Listener{
 
     }
     public void leaveGame(String authToken, int gameID){
+        if (webSocket == null) {
+            throw new IllegalStateException("WebSocket is not connected.");
+        }
         UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID, null);
         String message = gson.toJson(command);
         webSocket.sendText(message, true);
 
     }
     public void resignGame(String authToken, int gameID){
+        if (webSocket == null) {
+            throw new IllegalStateException("WebSocket is not connected.");
+        }
         UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID, null);
         String message = gson.toJson(command);
         webSocket.sendText(message, true);
@@ -87,7 +106,7 @@ public class WebSocketFacade implements WebSocket.Listener{
     @Override
     public void onError(WebSocket websocket, Throwable error){
         System.out.println("WebSocket error: " + error.getMessage());
-        
+
     }
 
 

@@ -8,10 +8,12 @@ import service.RegisterResult;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import client.WebSocketFacade;
 
 public class Repl {
 
     private final ServerFacade server;
+    private final WebSocketFacade webSocket;
     private final Scanner scanner;
     private List<GameData> cachedGames = new ArrayList<>();
     private boolean loggedIn;
@@ -20,6 +22,7 @@ public class Repl {
 
     public Repl(String serverUrl) {
         server = new ServerFacade(serverUrl);
+        webSocket = new WebSocketFacade(serverUrl);
         scanner = new Scanner(System.in);
         loggedIn = false;
         authToken = null;
@@ -192,6 +195,8 @@ public class Repl {
 
         GameData selected = cachedGames.get(gameNumber - 1);
         server.joinGame(authToken,selected.gameID(),color);
+        webSocket.connect();
+        webSocket.connectToGame(authToken, selected.gameID());
 
         System.out.println("Joined game.");
         ChessPainter.printBoard(selected.game(), color.equals("WHITE"));
