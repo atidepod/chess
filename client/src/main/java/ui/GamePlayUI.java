@@ -125,10 +125,12 @@ public class GamePlayUI {
             }
             System.out.println("Legal moves:");
             java.util.Set<ChessPosition> highlightedSquares = new java.util.HashSet<>();
-            
+
             for (var move : moves){
-                System.out.println(move.getEndPosition());
+                highlightedSquares.add(move.getEndPosition());
             }
+            ChessPainter.printBoard(currentGame, color.equals("WHITE") || color.equals("OBSERVER"), highlightedSquares);
+
 
         } catch (Exception e){
             System.out.println("Invalid position.");
