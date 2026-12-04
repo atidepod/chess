@@ -174,5 +174,43 @@ public class UserService {
 
     }
 
+    public String getUsernameFromAuth(String authToken) throws AuthenticationException, DataAccessException {
+        if (authToken == null || authToken.isBlank()){
+            throw new AuthenticationException("Unauthorized");
+        }
+        AuthData auth = authDAO.getAuth(authToken);
+
+        if (auth == null){
+            throw new AuthenticationException("Unauthorized");
+        }
+        return auth.username();
+    }
+
+    public GameData getGame(int gameID) throws DataAccessException{
+        if (gameID <= 0){
+            throw new BadRequestResponse("Invalid game ID");
+        }
+        GameData game = gameDAO.getGame(gameID);
+
+        if (game == null){
+            throw new BadRequestResponse("Game not found");
+
+        }
+        return game;
+    }
+
+    public String getPlayerColor(String username, GameData game){
+        if (username.equals(game.whiteUsername())){
+            return "WHITE";
+
+        }
+        if (username.equals(game.blackUsername())){
+            return "BLACK";
+
+        }
+        return "OBSERVER";
+    }
+
+
 
 }
