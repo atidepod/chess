@@ -112,32 +112,34 @@ public class ChessGame {
     }
 
     public Collection<ChessMove> validMoves(ChessPosition startPosition) {
-        TeamColor originalColor = teamTurn;
-        List<ChessMove> okMoves = new ArrayList<>();
+        List<ChessMove> legalMoves = new ArrayList<>();
         ChessPiece occupant = board.getPiece(startPosition);
-        if (occupant == null){
+
+        if (occupant == null) {
             return null;
-
         }
-        Collection<ChessMove> allMoves = occupant.pieceMoves(board, startPosition);
 
-        ChessBoard snapshot = copyBoard(board);
-        for (ChessMove x : allMoves){
+        Collection<ChessMove> allMoves =
+                occupant.pieceMoves(board, startPosition);
+
+        for (ChessMove move : allMoves) {
+            ChessBoard snapshot = copyBoard(board);
+
             try {
-                makeMoveSim(x);
-                if (!isInCheck(occupant.getTeamColor())){
-                    okMoves.add(x);
+                makeMoveSim(move);
+
+                if (!isInCheck(occupant.getTeamColor())) {
+                    legalMoves.add(move);
                 }
-            } catch (InvalidMoveException ignored) {
-                continue;
             }
-            board = snapshot;
-            teamTurn = originalColor;
-            snapshot = copyBoard(board);
-
+            catch (InvalidMoveException ignored) {
+            }
+            finally {
+                setBoard(snapshot);
+            }
         }
-        return okMoves;
 
+        return legalMoves;
     }
 
     @Override
